@@ -1,17 +1,37 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": [
+    "config:recommended"
+  ],
   "packageRules": [
     {
-      "description": "The Rust implementation's completion reservations are proven against bundled SQLite 3.53.2 and refuse any other engine (persistence/physical/reservation.rs). rusqlite 0.41 is the line that bundles it; a newer rusqlite fails 283 tests. Move it together with that proof.",
-      "matchManagers": ["cargo"],
-      "matchPackageNames": ["rusqlite"],
-      "allowedVersions": "<0.42"
+      "description": "The Rust implementation's completion reservations are proven against bundled SQLite 3.53.2 and refuse any other engine (persistence/physical/reservation.rs, persistence/physical.rs). rusqlite 0.40 is the line that bundles it (libsqlite3-sys 0.38). rusqlite 0.41 bundles 3.54.1, and 283 rust-quinn tests then fail. Move rusqlite together with that proof.",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchPackageNames": [
+        "rusqlite"
+      ],
+      "allowedVersions": "<0.41"
+    },
+    {
+      "description": "mongodb 3.11.0 turns on rustls's aws-lc-rs provider through its rustls-tls feature. The workspace builds rustls with ring alone, and with two providers in the tree rustls cannot choose one: 216 rust-quinn tests panic in CryptoProvider selection. 3.10 was not tried. Lift when the newer driver no longer brings aws-lc-rs, or when the code installs its provider explicitly.",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchPackageNames": [
+        "mongodb"
+      ],
+      "allowedVersions": "<3.10"
     },
     {
       "description": "The Java implementation's completion reservations and its native guard are tied to the SQLite 3.53.4 engine inside sqlite-jdbc 3.53.4.0 (SealedCompletionReservations, native/README.md). Move it together with that model.",
-      "matchManagers": ["maven"],
-      "matchPackageNames": ["org.xerial:sqlite-jdbc"],
+      "matchManagers": [
+        "maven"
+      ],
+      "matchPackageNames": [
+        "org.xerial:sqlite-jdbc"
+      ],
       "allowedVersions": "/^3\\.53\\.4\\./"
     }
   ]
